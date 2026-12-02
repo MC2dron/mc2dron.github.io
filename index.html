@@ -1103,7 +1103,7 @@ function stockMovForm(i, tipo) {
     ${tipo === 'Salida' ? fld('Trabajo (opcional)', `<select name="Obra_ID"><option value="">—</option>${obs.map(o => `<option value="${esc(o.ID)}">${fdate(o.Fecha)} · ${esc(cliName(o.Cliente_ID) || o.Descripcion || '')}</option>`).join('')}</select>`, 'full') : ''}
     ${fld('Notas', `<input type="text" name="Notas">`, 'full')}
     ${tipo === 'Entrada' ? `<label class="f full" style="flex-direction:row;gap:8px;align-items:center;display:flex"><input type="checkbox" name="gasto" id="smG" style="width:auto"> Cargar también como gasto en Movimientos</label>
-      <div class="fg full" id="smGW" style="display:none;grid-column:1/-1">${fld('Importe total', `<input type="number" step="0.01" name="Importe" value="">`)}${fld('Moneda', `<select name="Moneda">${opt(['ARS', 'USD'], i.Moneda || 'ARS')}</select>`)}${fld('Pagó', `<select name="Quien">${opt([...socios(), 'Caja común'], socios()[0])}</select>`)}${fld('Medio', `<select name="Medio_Pago">${opt(MEDIOS, 'Transferencia')}</select>`)}${fld('Proveedor', `<input type="text" name="Proveedor">`)}</div>` : ''}
+      <div class="fg full" id="smGW" style="display:none;grid-column:1/-1">${fld('Importe total (con IVA)', `<input type="number" step="0.01" name="Importe" value="">`)}${fld('Moneda', `<select name="Moneda">${opt(['ARS', 'USD'], i.Moneda || 'ARS')}</select>`)}${fld('Pagó', `<select name="Quien">${opt([...socios(), 'Caja común'], socios()[0])}</select>`)}${fld('Medio', `<select name="Medio_Pago">${opt(MEDIOS, 'Transferencia')}</select>`)}${fld('Proveedor', `<input type="text" name="Proveedor">`)}</div>` : ''}
   </div></div><div class="modal-f"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn pri">Guardar</button></div></form>`);
   if ($('#smG')) $('#smG').onchange = e => { $('#smGW').style.display = e.target.checked ? 'grid' : 'none'; if (e.target.checked && !$('#smF').Importe.value) { const q = numv($('#smF').Cantidad.value); if (q && +i.Costo_Unitario) $('#smF').Importe.value = Math.round(q * i.Costo_Unitario * 100) / 100; } };
   $('#smF').onsubmit = async e => {
@@ -1318,9 +1318,9 @@ function movForm(m) {
       ${fld(tipo === 'Ingreso' ? 'Cliente' : 'Proveedor', `<input type="text" name="Proveedor_Cliente" value="${esc(m.Proveedor_Cliente)}">`)}
       ${fld('CUIT (opcional)', `<input type="text" name="CUIT" value="${esc(m.CUIT)}">`)}
       ${fld('Moneda', `<select name="Moneda" id="mvMon">${opt(['ARS','USD'], m.Moneda || 'ARS')}</select>`)}
-      ${fld('Importe total', `<input type="number" step="0.01" name="Importe" required value="${m.Importe ?? ''}">`)}
+      ${fld('Importe total (con IVA)', `<input type="number" step="0.01" name="Importe" required value="${m.Importe ?? ''}" placeholder="Lo que dice el total del ticket o factura">`)}
       <div class="f" id="tcWrap" style="${(m.Moneda || 'ARS') === 'USD' ? '' : 'display:none'}"><label>Tipo de cambio (1 US$ = $)</label><input type="number" step="0.01" name="Tipo_Cambio" value="${m.Tipo_Cambio ?? (cfgNum('Tipo_Cambio') ?? '')}"></div>
-      ${fld('IVA incluido (si la factura lo discrimina)', `<input type="number" step="0.01" name="IVA" value="${m.IVA ?? ''}">`)}
+      ${fld('De ese total, ¿cuánto es IVA? (opcional)', `<input type="number" step="0.01" name="IVA" value="${m.IVA ?? ''}" placeholder="Solo si la factura lo muestra aparte">`)}
       ${fld('Comprobante', `<select name="Comprobante">${opt(COMPROBANTES, m.Comprobante || 'Factura B')}</select>`)}
       ${fld('Nº de comprobante', `<input type="text" name="Nro_Comprobante" value="${esc(m.Nro_Comprobante)}" placeholder="0001-00001234">`)}
       ${fld(tipo === 'Ingreso' ? 'Cobró' : 'Pagó', `<select name="Quien">${opt(quienes, m.Quien || quienes[0])}</select>`)}
