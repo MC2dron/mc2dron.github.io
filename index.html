@@ -1254,7 +1254,7 @@ function actionSheet(title, sub, actions) {
     <div class="modal-b" style="display:flex;flex-direction:column;gap:8px">${actions.map(a => `<button class="btn ${a.cls || ''}" style="justify-content:flex-start;padding:12px 14px;font-size:14px" data-act="${a.act}" data-id="${esc(a.id)}" ${a.extra || ''}>${a.label}</button>`).join('')}</div>`);
 }
 /* ---------- Ajustes ---------- */
-const CALC_FIELDS = [["Calc_Equipo_USD", "Dron + equipo (US$)", "Precio puesto en Argentina: dron, hidrolavadora, generador, mangueras.", "h"], ["Calc_Vida_Equipo_h", "Vida útil del equipo (horas)", "Horas de trabajo hasta que hay que reemplazarlo.", "h"], ["Calc_Baterias_USD", "Juego de baterías (US$)", "", "h"], ["Calc_Vida_Baterias_h", "Vida de las baterías (horas)", "Ciclos de vida ÷ ciclos por hora de trabajo.", "h"], ["Calc_Mant_h", "Mantenimiento del dron ($/hora)", "Hélices, picos, service.", "h"], ["Calc_Gen_L_h", "Generador: litros por hora", "", "h"], ["Calc_Precio_Comb", "Precio del litro de combustible ($)", "", "h"], ["Calc_Personas", "Personas en la obra", "Piloto + ayudante.", "h"], ["Calc_Hora_Persona", "Costo por hora de cada persona ($)", "Lo que le pagás (o te pagás) por hora.", "h"], ["Calc_Rend_m2h", "m² de fachada TERMINADOS por hora", "Ya lavados del todo (shampoo + enjuague). Ej: si en 1 hora el dron pasa 600 m² en total, con 2 pasadas terminaste 300 m².", "m"], ["Calc_Perdida_Pct", "Tiempo perdido (%)", "Armar, reposicionar, esperar viento, desarmar.", "m"], ["Calc_Quimico_Litro", "Químico concentrado ($/litro)", "", "m"], ["Calc_Dilucion", "Dilución 1 en …", "Ej: 20 = 1 litro de producto cada 20 de agua.", "m"], ["Calc_Mezcla_L_m2", "Litros de mezcla por m²", "Medilo en la primera obra.", "m"], ["Calc_Horas_Fijas", "Horas de armar y desarmar por día", "Cada día de obra: descargar, armar dron, bomba, mangueras y generador, y al final desarmar. Se pagan aunque la obra sea chica.", "h"], ["Calc_Horas_Dia", "Horas de trabajo en la obra por día", "Desde que llegan hasta que se van (incluye armar y desarmar). Define cuántos días lleva la obra.", "m"], ["Calc_Horas_Pagas", "Horas que pagás por día a cada persona", "Si al operario le pagás la jornada entera, poné 8: aunque se trabajen 2 horas, se cobra el día.", "m"], ["Calc_Multiplicador", "Ganancia (multiplicador)", "Costo × esto = precio. 1 = cobrás solo el costo; 1,5 = 50% arriba del costo; 2 = el doble.", "m"]];
+const CALC_FIELDS = [["Calc_Equipo_USD", "Dron + equipo (US$)", "Precio puesto en Argentina: dron, hidrolavadora, generador, mangueras.", "h"], ["Calc_Vida_Equipo_h", "Vida útil del equipo (horas)", "Horas de trabajo hasta que hay que reemplazarlo.", "h"], ["Calc_Baterias_USD", "Juego de baterías (US$)", "", "h"], ["Calc_Vida_Baterias_h", "Vida de las baterías (horas)", "Ciclos de vida ÷ ciclos por hora de trabajo.", "h"], ["Calc_Mant_h", "Mantenimiento del dron ($/hora)", "Hélices, picos, service.", "h"], ["Calc_Gen_L_h", "Generador: litros por hora", "", "h"], ["Calc_Precio_Comb", "Precio del litro de combustible ($)", "", "h"], ["Calc_Personas", "Personas en la obra (por defecto)", "Piloto + ayudante. En cada cotización lo podés cambiar para esa obra.", "h"], ["Calc_Hora_Persona", "Costo por hora de cada persona ($)", "Lo que le pagás (o te pagás) por hora.", "h"], ["Calc_Rend_m2h", "m² de fachada TERMINADOS por hora", "Ya lavados del todo (shampoo + enjuague). Ej: si en 1 hora el dron pasa 600 m² en total, con 2 pasadas terminaste 300 m².", "m"], ["Calc_Perdida_Pct", "Tiempo perdido (%)", "Armar, reposicionar, esperar viento, desarmar.", "m"], ["Calc_Quimico_Litro", "Químico concentrado ($/litro)", "", "m"], ["Calc_Dilucion", "Dilución 1 en …", "Ej: 20 = 1 litro de producto cada 20 de agua.", "m"], ["Calc_Mezcla_L_m2", "Litros de mezcla por m²", "Medilo en la primera obra.", "m"], ["Calc_Horas_Fijas", "Horas de armar y desarmar por día", "Cada día de obra: descargar, armar dron, bomba, mangueras y generador, y al final desarmar. Se pagan aunque la obra sea chica.", "h"], ["Calc_Horas_Dia", "Horas de trabajo en la obra por día", "Desde que llegan hasta que se van (incluye armar y desarmar). Define cuántos días lleva la obra.", "m"], ["Calc_Horas_Pagas", "Horas que pagás por día a cada persona", "Si al operario le pagás la jornada entera, poné 8: aunque se trabajen 2 horas, se cobra el día.", "m"], ["Calc_Multiplicador", "Ganancia (multiplicador)", "Costo × esto = precio. 1 = cobrás solo el costo; 1,5 = 50% arriba del costo; 2 = el doble.", "m"]];
 function costParams(src) {
   const v = k => { const el = src === 'form' ? $('#c_' + k) : null; const n = el ? numv(el.value) : cfgNum(k); return n == null ? (DEF_CFG[k] ?? 0) : n; };
   const P = {}; ['Tipo_Cambio','Calc_Equipo_USD','Calc_Vida_Equipo_h','Calc_Baterias_USD','Calc_Vida_Baterias_h','Calc_Mant_h','Calc_Gen_L_h','Calc_Precio_Comb','Calc_Personas','Calc_Hora_Persona','Calc_Rend_m2h','Calc_Perdida_Pct','Calc_Quimico_Litro','Calc_Dilucion','Calc_Mezcla_L_m2','Calc_Horas_Fijas','Calc_Horas_Dia','Calc_Horas_Pagas','Calc_Multiplicador','Costo_Km','Traslado'].forEach(k => P[k] = v(k));
@@ -1267,14 +1267,15 @@ function costParams(src) {
 }
 // Estima una obra completa: horas, días, costos y precio
 function estimarObra(P, o) {
-  const m2 = +o.m2 || 0, fac = +o.factor || 1, suc = +o.suc || 1, rend = P.Calc_Rend_m2h || 1;
+  const m2 = +o.m2 || 0, fac = +o.factor || 1, suc = +o.suc || 1, rend = P.Calc_Rend_m2h || 1, personas = o.personas != null && o.personas !== '' ? Math.max(0, +o.personas) : P.Calc_Personas;
   const hBase = m2 * fac * suc / rend, hOper = hBase * (1 + P.Calc_Perdida_Pct / 100);
   const hVueloDia = Math.max(0.5, (P.Calc_Horas_Dia || 8) - P.Calc_Horas_Fijas), dias = Math.max(1, Math.ceil(hOper / hVueloDia - 1e-9));
   const hFijas = P.Calc_Horas_Fijas * dias, hTot = hOper + hFijas, hPagas = Math.max(hTot, dias * P.Calc_Horas_Pagas);
-  const cMaq = hOper * P.maq, cPer = P.Calc_Personas * P.Calc_Hora_Persona * hPagas, cQui = m2 * fac * suc * P.quiM2;
+  const cMaq = hOper * P.maq, cPer = personas * P.Calc_Hora_Persona * hPagas, cQui = m2 * fac * suc * P.quiM2;
   const viajes = dias + 1, km = +o.km || 0, peaje = +o.peaje || 0, porViaje = Math.max(km * 2 * P.Costo_Km + peaje, P.Traslado), cTras = (km || P.Traslado) ? porViaje * viajes : 0;
-  const cLav = cMaq + cPer + cQui, g = P.Calc_Multiplicador || 1, pLav = Math.round(cLav * g), total = pLav + Math.round(cTras);
-  return {hVueloDia, m2, fac, suc, hBase, hOper, hFijas, hTot, dias, hPagas, cMaq, cPer, cQui, viajes, km, peaje, porViaje, cTras, cLav, g, pLav, total, pm2: m2 ? pLav / m2 : 0, costoM2: m2 ? cLav / m2 : 0};
+  const cLav = cMaq + cPer + cQui, g = P.Calc_Multiplicador || 1, pm = +o.precioM2 || 0, pMerc = Math.round(m2 * pm * suc);
+  const pLav = pMerc > 0 ? pMerc : Math.round(cLav * g), gan = pLav - cLav, total = pLav + Math.round(cTras);
+  return {pm, pMerc, gan, personas, hVueloDia, m2, fac, suc, hBase, hOper, hFijas, hTot, dias, hPagas, cMaq, cPer, cQui, viajes, km, peaje, porViaje, cTras, cLav, g, pLav, total, pm2: m2 ? pLav / m2 : 0, costoM2: m2 ? cLav / m2 : 0};
 }
 const nfx = (x, d = 0) => Number(x || 0).toLocaleString('es-AR', {maximumFractionDigits: d});
 function estimHTML(P, E, {showTras = true} = {}) {
@@ -1291,11 +1292,14 @@ function estimHTML(P, E, {showTras = true} = {}) {
     ${row('= Horas totales en la obra', `${nfx(E.hOper, 1)} h de lavado + ${nfx(E.hFijas, 1)} h de armar y desarmar`, nfx(E.hTot, 1) + ' h', 1)}
     ${sec('Costos')}
     ${row('Equipo funcionando', `${nfx(E.hOper, 1)} h × ${$p(P.maq)}/h (equipo ${$p(P.eq)} + baterías ${$p(P.bat)} + mantenimiento ${$p(P.man)} + generador ${$p(P.gen)})`, $p(E.cMaq))}
-    ${row('Personal', `${nfx(P.Calc_Personas)} personas × ${$p(P.Calc_Hora_Persona)}/h × ${nfx(E.hPagas, 1)} h pagas${E.hPagas > E.hTot ? ` (se paga el día: ${E.dias} × ${nfx(P.Calc_Horas_Pagas)} h, aunque se trabajen ${nfx(E.hTot, 1)})` : ''}`, $p(E.cPer))}
+    ${row('Personal', `${nfx(E.personas)} persona${E.personas === 1 ? '' : 's'} × ${$p(P.Calc_Hora_Persona)}/h × ${nfx(E.hPagas, 1)} h pagas${E.hPagas > E.hTot ? ` (se paga el día: ${E.dias} × ${nfx(P.Calc_Horas_Pagas)} h, aunque se trabajen ${nfx(E.hTot, 1)})` : ''}`, $p(E.cPer))}
     ${row('Químico', `${nfx(E.m2)} m² ${extra} × ${$p(P.quiM2)} por m²`, $p(E.cQui))}
     ${row('= Costo del lavado', `${$p(E.cMaq)} + ${$p(E.cPer)} + ${$p(E.cQui)} → ${$p(E.costoM2)} por m²`, $p(E.cLav), 1)}
     ${sec('Precio')}
-    ${row('Lavado', E.g === 1 ? 'sin ganancia: es el costo (cargá la ganancia en Ajustes)' : `costo ${$p(E.cLav)} × ${nfx(E.g, 2)} de ganancia`, $p(E.pLav))}
+    ${E.pMerc > 0 ? row('Lavado (precio de mercado)', `${nfx(E.m2)} m² × ${$p(E.pm)} por m²${E.suc !== 1 ? ` × ${nfx(E.suc, 2)} (suciedad)` : ''} — precio por m² cargado en Ajustes para esta superficie`, $p(E.pLav))
+      : row('Lavado', `no hay precio de mercado cargado para esta superficie: se usa costo ${$p(E.cLav)} × ${nfx(E.g, 2)} de ganancia`, $p(E.pLav))}
+    ${row('Ganancia del lavado', `${$p(E.pLav)} − ${$p(E.cLav)} de costo${E.cLav ? ` = ${nfx(E.gan / E.cLav * 100)}% sobre el costo` : ''}`, `<span class="${E.gan < E.cLav * 0.3 ? 't-gasto' : 't-ingreso'}">${$p(E.gan)}</span>`, 1)}
+    ${E.gan < E.cLav * 0.3 ? `<tr><td colspan="2" class="t-gasto small">⚠️ La ganancia es menor al 30% del costo: revisá el precio.</td></tr>` : ''}
     ${row('= Precio por m² del lavado', `${$p(E.pLav)} ÷ ${nfx(E.m2)} m²`, $p(E.pm2), 1)}
     ${showTras ? row('Traslado', E.cTras ? `${E.viajes} viajes (1 visita + ${E.dias} día${E.dias > 1 ? 's' : ''}) × ${$p(E.porViaje)}${E.km ? ` (${nfx(E.km)} km × 2 × ${$p(P.Costo_Km)}${E.peaje ? ' + peajes ' + $p(E.peaje) : ''}${E.km * 2 * P.Costo_Km + E.peaje < P.Traslado ? ' → se usa el mínimo por viaje' : ''})` : ' (mínimo por viaje)'}` : 'poné los km', $p(E.cTras)) : ''}
     ${showTras ? `<tr style="font-weight:800;font-size:16px;color:var(--azul)"><td>Total de la obra (sin IVA)</td><td class="num">${$p(E.total)}</td></tr>` : ''}
@@ -1307,7 +1311,6 @@ function calcUpdate() {
   if (!P.Tipo_Cambio) { box.innerHTML = '<span class="t-gasto">Cargá el tipo de cambio (arriba) para convertir los dólares a pesos.</span>'; return; }
   const $p = x => moneyR(x, 'ARS');
   const row = (a, how, b, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${a}${how ? `<div class="calc-how">${how}</div>` : ''}</td><td class="num">${b}</td></tr>`;
-  const ej = [150, 500, 1500].map(m2 => estimarObra(P, {m2}));
   box.innerHTML = `<table class="calc-t"><tbody>
     <tr><td colspan="2" class="calc-sec">Cuánto cuesta una hora</td></tr>
     ${row('Equipo (amortización)', `US$ ${nfx(P.Calc_Equipo_USD)} × $${nfx(P.Tipo_Cambio)} ÷ ${nfx(P.Calc_Vida_Equipo_h)} h de vida útil`, $p(P.eq) + '/h')}
@@ -1318,11 +1321,7 @@ function calcUpdate() {
     ${row('Personal', `${nfx(P.Calc_Personas)} personas × $${nfx(P.Calc_Hora_Persona)} la hora`, $p(P.per) + '/h', 1)}
     ${row('Químico por m²', `$${nfx(P.Calc_Quimico_Litro)} el litro ÷ ${nfx(P.Calc_Dilucion + 1)} (1 de producto + ${nfx(P.Calc_Dilucion)} de agua) × ${nfx(P.Calc_Mezcla_L_m2, 2)} L de mezcla por m²`, $p(P.quiM2), 1)}
   </tbody></table>
-  <div class="section-t" style="margin-top:14px">Ejemplos (vidrio, suciedad baja, sin traslado)</div>
-  <table class="calc-t"><tbody><tr style="font-weight:600"><td>Obra</td><td class="num">Días</td><td class="num">Costo</td><td class="num">Costo por m²</td><td class="num">Precio por m²</td></tr>
-    ${ej.map(E => `<tr><td>${nfx(E.m2)} m²</td><td class="num">${E.dias}</td><td class="num">${$p(E.cLav)}</td><td class="num">${$p(E.costoM2)}</td><td class="num"><b>${$p(E.pm2)}</b></td></tr>`).join('')}
-  </tbody></table>
-  <p class="small muted" style="margin:8px 0 0">Las obras chicas salen más caras por m² porque igual pagás el día de trabajo y el armado. El cálculo de cada obra se hace en la cotización, con el <b>Estimador de obra</b>.</p>`;
+  <p class="small muted" style="margin:8px 0 0">El costo de cada obra (horas, días, personal, químico y traslado) se calcula en la cotización, con el <b>Estimador de obra</b>.</p>`;
 }
 VIEWS.ajustes = {
   shell: () => {
@@ -1349,7 +1348,7 @@ VIEWS.ajustes = {
         <div class="f"><label>Moneda del traslado</label><select id="c_Moneda_Precios">${['ARS','USD'].map(o => `<option${o === c.Moneda_Precios ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
         ${inp('Suciedad_Media', 'Multiplicador suciedad media', 'number')}${inp('Suciedad_Alta', 'Multiplicador suciedad alta', 'number')}
       </div>
-      <div class="section-t">Superficies (factor de trabajo)</div><p class="small muted" style="margin:0 0 6px">Cuánto más (o menos) trabajo lleva cada superficie comparada con vidrio liso (= 1). Multiplica el tiempo y el químico. Ej: 1,3 = lleva 30% más.</p><div id="supList">${S.sups.map(s => supRow(s)).join('')}</div>
+      <div class="section-t">Superficies</div><p class="small muted" style="margin:0 0 6px"><b>Factor</b>: cuánto más (o menos) trabajo lleva comparada con vidrio liso (= 1); multiplica el tiempo y el químico. <b>Precio de mercado por m²</b>: lo que se cobra hoy en el mercado por esa superficie (sin IVA). Es el precio que va a la cotización; el estimador te muestra tu costo y cuánto ganás.</p><div class="fg" style="grid-template-columns:1.6fr .7fr 1fr .7fr auto;margin-bottom:4px"><span class="small muted">Superficie</span><span class="small muted">Factor</span><span class="small muted">Precio mercado /m²</span><span class="small muted">Moneda</span><span></span></div><div id="supList">${S.sups.map(s => supRow(s)).join('')}</div>
       <button class="btn sm" data-act="addSup" style="margin-top:6px">+ Superficie</button></div>
       <div class="card" id="calcBox" style="grid-column:1/-1"><h3>🧮 Calculadora de precio por m²</h3>
         <p class="small muted" style="margin-top:0">Cargá tus números reales. La app calcula cuánto te cuesta limpiar un m² y te sugiere un precio.</p>
@@ -1373,7 +1372,7 @@ VIEWS.ajustes = {
   bind: () => { calcUpdate(); if (!window.__calcL) window.__calcL = 1, $('#view').addEventListener('input', e => { if (e.target.closest('#calcBox') || e.target.id === 'c_Tipo_Cambio' || e.target.classList.contains('sup-n')) calcUpdate(); }); },
   body: () => {}
 };
-function supRow(s) { return `<div class="fg sup-row" style="grid-template-columns:1.8fr .8fr auto;margin-bottom:6px"><input type="text" class="sup-n" value="${esc(s.Superficie)}" placeholder="Superficie"><input type="number" step="0.05" class="sup-f" value="${s.Factor ?? 1}" title="Factor de trabajo" placeholder="Factor"><input type="hidden" class="sup-p" value="${s.Precio_m2 ?? ''}"><input type="hidden" class="sup-m" value="${esc(s.Moneda || 'ARS')}"><button class="icon-btn" data-act="rmSup">✕</button></div>`; }
+function supRow(s) { return `<div class="fg sup-row" style="grid-template-columns:1.6fr .7fr 1fr .7fr auto;margin-bottom:6px;align-items:center"><input type="text" class="sup-n" value="${esc(s.Superficie)}" placeholder="Superficie"><input type="number" step="0.05" class="sup-f" value="${s.Factor ?? 1}" title="Factor de trabajo (vidrio = 1)" placeholder="Factor"><input type="number" step="1" class="sup-p" value="${s.Precio_m2 ?? ''}" title="Precio de mercado por m²" placeholder="Precio mercado /m²"><select class="sup-m">${['ARS','USD'].map(o => `<option${o === (s.Moneda || 'ARS') ? ' selected' : ''}>${o}</option>`).join('')}</select><button class="icon-btn" data-act="rmSup">✕</button></div>`; }
 
 /* ================= modales ================= */
 function openModal(html, wide) { const m = $('#modal'); m.className = 'modal' + (wide ? ' wide' : ''); m.innerHTML = html; $('#modalBg').classList.add('open'); const first = $('input:not([type=checkbox]),select,textarea', m); if (first) setTimeout(() => first.focus(), 30); }
@@ -1482,10 +1481,11 @@ function cotForm(c0, items0) {
     <div class="section-t">🧮 Estimador de obra</div>
     <div class="calc">
       ${fld('Superficie (m²)', `<input type="number" step="0.1" id="calcM2" placeholder="Ej: 850">`)}
-      ${fld('Tipo de superficie', `<select id="calcSup">${sups.map((s, i) => `<option value="${i}">${esc(s.Superficie)} (×${nfx(s.Factor ?? 1, 2)})</option>`).join('')}</select>`)}
+      ${fld('Tipo de superficie', `<select id="calcSup">${sups.map((s, i) => `<option value="${i}">${esc(s.Superficie)}${+s.Precio_m2 ? ' — ' + money(s.Precio_m2, s.Moneda) + '/m²' : ''}</option>`).join('')}</select>`)}
       ${fld('Suciedad', `<select id="calcSuc">${Object.entries(multS).map(([k, v]) => `<option value="${k}">${k} (×${nf2.format(v).replace(/,00$/, '')})</option>`).join('')}</select>`)}
       ${fld('Km hasta la obra (ida)', `<input type="number" id="trasKm" min="0" step="1" placeholder="ver Google Maps">`)}
       ${fld('Peajes ida y vuelta ($)', `<input type="number" id="trasPeaje" min="0" step="1" placeholder="0">`)}
+      ${fld('Personas en esta obra', `<input type="number" id="estPers" min="1" step="1" value="${nfx(cfgNum('Calc_Personas') ?? DEF_CFG.Calc_Personas)}">`)}
     </div>
     <div id="estRes" class="calc-out" style="margin-top:10px;display:none"></div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn acc" id="calcAdd">Agregar a la cotización</button><span class="small muted" style="align-self:center">Se agregan 2 renglones: el lavado (por m²) y el traslado. El detalle de costos lo ves solo vos.</span></div>
@@ -1520,9 +1520,9 @@ function cotForm(c0, items0) {
   if (c.Edificio_ID && !c._row) setTimeout(fillEdif, 0);
   const P = costParams();
   const estNow = () => { const m2 = numv($('#calcM2').value); const s = sups[+$('#calcSup').value]; if (!m2 || !s) return null;
-    const su = $('#calcSuc').value; return {s, su, E: estimarObra(P, {m2, factor: +s.Factor || 1, suc: multS[su] || 1, km: numv($('#trasKm').value) || 0, peaje: numv($('#trasPeaje').value) || 0})}; };
+    const su = $('#calcSuc').value; return {s, su, E: estimarObra(P, {m2, factor: +s.Factor || 1, suc: multS[su] || 1, km: numv($('#trasKm').value) || 0, peaje: numv($('#trasPeaje').value) || 0, personas: numv($('#estPers').value), precioM2: (s.Moneda === 'USD' ? (+s.Precio_m2 || 0) * (P.Tipo_Cambio || 0) : (+s.Precio_m2 || 0))})}; };
   const estDraw = () => { const x = estNow(), box = $('#estRes'); if (!x) { box.style.display = 'none'; return; } box.style.display = ''; box.innerHTML = estimHTML(P, x.E); };
-  ['#calcM2', '#calcSup', '#calcSuc', '#trasKm', '#trasPeaje'].forEach(sel => { $(sel).addEventListener('input', estDraw); $(sel).addEventListener('change', estDraw); });
+  ['#calcM2', '#calcSup', '#calcSuc', '#trasKm', '#trasPeaje', '#estPers'].forEach(sel => { $(sel).addEventListener('input', estDraw); $(sel).addEventListener('change', estDraw); });
   $('#calcAdd').onclick = () => {
     const x = estNow(); if (!x) { toast(sups.length ? 'Poné los m²' : 'Cargá superficies en Ajustes'); return; }
     const {s, su, E} = x;
