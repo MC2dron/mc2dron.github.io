@@ -207,7 +207,7 @@ body.nologin .bnav,body.nologin #fab,body.nologin nav.tabs,body.nologin .top-btn
 .tras-box{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
 .tras-box label{display:flex;flex-direction:column;gap:3px}.tras-box input{width:130px;padding:6px 8px}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.calc-grid>*{min-width:0}.calc-grid>.calc-out{grid-column:1/-1;max-width:620px;background:var(--bg);border-radius:10px;padding:12px 14px}
-.calc-t{width:100%;border-collapse:collapse;font-size:13px}.calc-t td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.calc-t{width:100%;border-collapse:collapse;font-size:13px}.calc-t td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.calc-t .num{white-space:nowrap}.calc-how{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}.calc-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--azul);padding-top:12px!important;border-bottom:2px solid var(--line)!important}
 @media(max-width:900px){.calc-grid{grid-template-columns:1fr}}
 .used-row{display:grid;grid-template-columns:1fr 110px 34px;gap:8px;margin-bottom:6px}
 .inst{display:flex;gap:10px;align-items:center}
@@ -1267,14 +1267,25 @@ function calcUpdate() {
   const fij = 0;
   const costo = op + qui + fij, precio = Math.round(costo * v('Calc_Multiplicador') / 50) * 50;
   S.calcPrecio = precio;
-  const row = (a, b, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${a}</td><td class="num">${b}</td></tr>`;
+  const n = (x, d = 0) => Number(x).toLocaleString('es-AR', {maximumFractionDigits: d}), $p = x => moneyR(x, 'ARS');
+  const rend = v('Calc_Rend_m2h') || 1, perd = v('Calc_Perdida_Pct'), base = hora / rend, dil = v('Calc_Dilucion');
+  const row = (a, how, b, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${a}${how ? `<div class="calc-how">${how}</div>` : ''}</td><td class="num">${b}</td></tr>`;
+  const sec = t => `<tr><td colspan="2" class="calc-sec">${t}</td></tr>`;
   const sups = $$('.sup-row .sup-n').map((i, n) => ({n, name: i.value.trim()})).filter(x => x.name);
   box.innerHTML = `<table class="calc-t"><tbody>
-    ${row('Equipo (amortización)', moneyR(eq, 'ARS') + '/h')}${row('Baterías', moneyR(bat, 'ARS') + '/h')}${row('Mantenimiento', moneyR(man, 'ARS') + '/h')}${row('Generador', moneyR(gen, 'ARS') + '/h')}${row('Personal', moneyR(per, 'ARS') + '/h')}
-    ${row('Costo de una hora trabajando', moneyR(hora, 'ARS') + '/h', 1)}
-    ${row('Operación por m² (hora ÷ rendimiento + tiempo perdido)', moneyR(op, 'ARS'))}${row('Químico por m²', moneyR(qui, 'ARS'))}
-    ${row('Costo total por m²', moneyR(costo, 'ARS'), 1)}
-    <tr style="font-weight:800;font-size:16px;color:var(--azul)"><td>${v('Calc_Multiplicador') === 1 ? 'Costo por m² (sin ganancia)' : 'Precio sugerido por m² (costo × ' + String(v('Calc_Multiplicador')).replace('.', ',') + ')'}</td><td class="num">${moneyR(precio, 'ARS')}</td></tr></tbody></table>
+    ${sec('1 · Cuánto cuesta una hora de trabajo')}
+    ${row('Equipo (amortización)', `US$ ${n(v('Calc_Equipo_USD'))} × $${n(tc)} ÷ ${n(v('Calc_Vida_Equipo_h'))} h de vida útil`, $p(eq) + '/h')}
+    ${row('Baterías', `US$ ${n(v('Calc_Baterias_USD'))} × $${n(tc)} ÷ ${n(v('Calc_Vida_Baterias_h'))} h de vida útil`, $p(bat) + '/h')}
+    ${row('Mantenimiento', 'valor cargado por hora', $p(man) + '/h')}
+    ${row('Generador', `${n(v('Calc_Gen_L_h'), 2)} L/h × $${n(v('Calc_Precio_Comb'))} el litro`, $p(gen) + '/h')}
+    ${row('Personal', `${n(v('Calc_Personas'))} personas × $${n(v('Calc_Hora_Persona'))} la hora`, $p(per) + '/h')}
+    ${row('= Costo de una hora trabajando', 'suma de los 5 renglones de arriba', $p(hora) + '/h', 1)}
+    ${sec('2 · Pasarlo a costo por m²')}
+    ${row('Costo de la hora ÷ m² terminados en esa hora', `${$p(hora)} ÷ ${n(rend)} m²`, $p(base))}
+    ${row(`+ ${n(perd)}% de tiempo perdido`, `${$p(base)} × ${n(1 + perd / 100, 2)} (armar, cambiar baterías, reposicionar, viento)`, $p(op))}
+    ${row('+ Químico', `$${n(v('Calc_Quimico_Litro'))} el litro ÷ ${n(dil + 1)} (1 de producto + ${n(dil)} de agua) × ${n(v('Calc_Mezcla_L_m2'), 2)} L de mezcla por m²`, $p(qui))}
+    ${row('= Costo total por m²', `${$p(op)} + ${$p(qui)}`, $p(costo), 1)}
+    <tr style="font-weight:800;font-size:16px;color:var(--azul)"><td>${v('Calc_Multiplicador') === 1 ? 'Costo por m² (sin ganancia)' : `Precio sugerido por m²<div class="calc-how">${$p(costo)} × ${String(v('Calc_Multiplicador')).replace('.', ',')} de ganancia, redondeado</div>`}</td><td class="num">${$p(precio)}</td></tr></tbody></table>
     <p class="small muted" style="margin:8px 0 4px">Es para una superficie estándar con suciedad baja (la suciedad media/alta ya la suma la cotización). Para texturados o superficies difíciles subilo a mano. Compará también con lo que cobra la competencia.</p>
     ${sups.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="small">Usar este precio en:</span>${sups.map(x => `<button type="button" class="btn sm" data-act="calcApply" data-i="${x.n}">${esc(x.name)}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Después tocá <b>Guardar ajustes</b>.</p>` : ''}`;
 }
