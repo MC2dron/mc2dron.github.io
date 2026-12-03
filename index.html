@@ -209,6 +209,8 @@ body.nologin .bnav,body.nologin #fab,body.nologin nav.tabs,body.nologin .top-btn
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.calc-grid>*{min-width:0}.calc-grid>.calc-out{grid-column:1/-1;max-width:620px;background:var(--bg);border-radius:10px;padding:12px 14px}
 .calc-t{width:100%;border-collapse:collapse;font-size:13px}.calc-t td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.calc-t .num{white-space:nowrap}.calc-how{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}.calc-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--azul);padding-top:12px!important;border-bottom:2px solid var(--line)!important}
 @media(max-width:900px){.calc-grid{grid-template-columns:1fr}}
+#listaBox,#calcBox{min-width:0}#listaBox .tbl-wrap{overflow-x:auto}
+.lista-t th{vertical-align:bottom;white-space:normal;font-size:12px}.lista-t td{vertical-align:top}.calc-det{margin-top:4px;text-align:left}.calc-det summary{font-size:12px;color:var(--azul2);cursor:pointer}.calc-det[open]{min-width:420px}.calc-det .calc-t{font-size:12px;margin-top:6px}
 .used-row{display:grid;grid-template-columns:1fr 110px 34px;gap:8px;margin-bottom:6px}
 .inst{display:flex;gap:10px;align-items:center}
 /* ---- tablero ---- */
@@ -326,7 +328,7 @@ try { SHEET_ID = localStorage.getItem('mc2_sheet') || SHEET_DEFAULT; } catch (e)
 const TABLES = {
   movs: {sheet: 'Movimientos'}, cots: {sheet: 'Cotizaciones', add: ['Cliente_ID', 'Edificio_ID']}, items: {sheet: 'Items_Cotizacion'},
   equipos: {sheet: 'Equipos'}, tareas: {sheet: 'Tareas'}, servicios: {sheet: 'Servicios'},
-  cats: {sheet: 'Categorias'}, sups: {sheet: 'Superficies', add: ['Factor']}, ajustes: {sheet: 'Ajustes'},
+  cats: {sheet: 'Categorias'}, sups: {sheet: 'Superficies', add: ['Factor', 'Ganancia_Pct', 'Ref_Mercado_m2', 'Ref_Nota']}, ajustes: {sheet: 'Ajustes'},
   clientes: {sheet: 'Clientes', cols: ['ID','Nombre','Tipo','CUIT','Contacto','Telefono','Email','Direccion','Notas','Creado']},
   edificios: {sheet: 'Edificios', cols: ['ID','Cliente_ID','Nombre','Direccion','Superficie_m2','Pisos','Tipo_Superficie','Notas']},
   obras: {sheet: 'Obras', cols: ['ID','Fecha','Hora','Cliente_ID','Edificio_ID','Cotizacion_ID','Descripcion','Direccion','Equipo_ID','Responsable','Estado','Notas']},
@@ -334,7 +336,7 @@ const TABLES = {
   stock: {sheet: 'Stock_Movs', cols: ['ID','Fecha','Insumo_ID','Tipo','Cantidad','Obra_ID','Notas','Cargado_Por']},
   vuelos: {sheet: 'Vuelos', cols: ['ID','Fecha','Obra_ID','Equipo_ID','Minutos','Baterias','Piloto','Notas']}
 };
-const NUM = new Set(['Importe','Tipo_Cambio','IVA','Numero','Validez_Dias','Descuento_Pct','IVA_Pct','Cantidad','Precio_Unitario','Lectura_Actual','Cada_Lectura','Cada_Meses','Ultima_Lectura','Lectura','Costo','Precio_m2','Superficie_m2','Pisos','Stock_Minimo','Costo_Unitario','Minutos','Baterias','Factor']);
+const NUM = new Set(['Importe','Tipo_Cambio','IVA','Numero','Validez_Dias','Descuento_Pct','IVA_Pct','Cantidad','Precio_Unitario','Lectura_Actual','Cada_Lectura','Cada_Meses','Ultima_Lectura','Lectura','Costo','Precio_m2','Superficie_m2','Pisos','Stock_Minimo','Costo_Unitario','Minutos','Baterias','Factor','Ganancia_Pct','Ref_Mercado_m2']);
 const DATE = new Set(['Fecha','Fecha_Cobro','Fecha_Lectura','Ultima_Fecha','Creado']);
 
 function parseNum(v) {
@@ -372,13 +374,14 @@ const S = {
 const DEF_CFG = {
   Empresa: 'MC2', CUIT: '', Condicion_IVA: 'Responsable Inscripto', Telefono: '', Email: '', Web: '', Direccion: '',
   Socios: 'Mondi, Cassab', Tipo_Cambio: '', IVA_Pct: 21, Validez_Dias: 15, Traslado: 0, Costo_Km: 0, Moneda_Precios: 'ARS',
-  Calc_Equipo_USD: 25000, Calc_Vida_Equipo_h: 1500, Calc_Baterias_USD: 4000, Calc_Vida_Baterias_h: 600, Calc_Mant_h: 5000, Calc_Gen_L_h: 3, Calc_Precio_Comb: 2000, Calc_Personas: 2, Calc_Hora_Persona: 12000, Calc_Rend_m2h: 600, Calc_Perdida_Pct: 30, Calc_Quimico_Litro: 4000, Calc_Dilucion: 20, Calc_Mezcla_L_m2: 0.5, Calc_Fijos_Mes: 1500000, Calc_m2_Mes: 6000, Calc_Multiplicador: 2.5, Calc_Cargas_Pct: 45, Calc_Imp_Pct: 5, Calc_Horas_Fijas: 2, Calc_Horas_Dia: 6, Calc_Horas_Pagas: 8,
+  Calc_Equipo_USD: 25000, Calc_Vida_Equipo_h: 1500, Calc_Baterias_USD: 4000, Calc_Vida_Baterias_h: 600, Calc_Mant_h: 5000, Calc_Gen_L_h: 3, Calc_Precio_Comb: 2000, Calc_Personas: 2, Calc_Hora_Persona: 12000, Calc_Rend_m2h: 600, Calc_Perdida_Pct: 30, Calc_Quimico_Litro: 4000, Calc_Dilucion: 20, Calc_Mezcla_L_m2: 0.5, Calc_Fijos_Mes: 1500000, Calc_m2_Mes: 6000, Calc_Multiplicador: 2.5, Lista_Ref_m2: 200, Calc_Cargas_Pct: 45, Calc_Imp_Pct: 5, Calc_Horas_Fijas: 2, Calc_Horas_Dia: 6, Calc_Horas_Pagas: 8,
   Suciedad_Media: 1.25, Suciedad_Alta: 1.5, Carpeta_Comprobantes: '1dwDM-lAe2jWw1PGoWjrSd9ADfotfUEu4',
   Responder_A: '', Mail_Asunto: 'Presupuesto {numero} – {empresa}',
   Mail_Mensaje: 'Hola {contacto},\n\nTe adjunto el presupuesto {numero} para {obra}. El total es {total} y es válido por {validez} días.\n\nCualquier consulta quedo a disposición.\n\nSaludos,\n{empresa}\n{telefono}',
   Condiciones: 'Precios válidos por {validez} días desde la fecha de emisión. Forma de pago: 50% al confirmar y 50% al finalizar el trabajo. El trabajo se realiza con dron y queda sujeto a condiciones climáticas (viento y lluvia) y a la autorización del edificio o consorcio.'
 };
 const CFG_DESC = {
+  Lista_Ref_m2: 'Lista de precios: m² de la obra de referencia',
   Calc_Cargas_Pct: "Costos: Cargas sociales sobre el personal (%)", Calc_Imp_Pct: "Costos: Impuestos sobre lo facturado (%)",
   Calc_Horas_Fijas: "Costos: Horas fijas por obra", Calc_Horas_Dia: "Costos: Horas de trabajo por día", Calc_Horas_Pagas: "Costos: Horas que pagás por día a cada persona",
   Calc_Equipo_USD: 'Calculadora de precio: Dron + equipo (US$)', Calc_Vida_Equipo_h: 'Calculadora de precio: Vida útil del equipo (horas)', Calc_Baterias_USD: 'Calculadora de precio: Juego de baterías (US$)', Calc_Vida_Baterias_h: 'Calculadora de precio: Vida de las baterías (horas)', Calc_Mant_h: 'Calculadora de precio: Mantenimiento del dron ($/hora)', Calc_Gen_L_h: 'Calculadora de precio: Generador: litros por hora', Calc_Precio_Comb: 'Calculadora de precio: Precio del litro de combustible ($)', Calc_Personas: 'Calculadora de precio: Personas en la obra', Calc_Hora_Persona: 'Calculadora de precio: Costo por hora de cada persona ($)', Calc_Rend_m2h: 'Calculadora de precio: Rendimiento real (m² por hora)', Calc_Perdida_Pct: 'Calculadora de precio: Tiempo perdido (%)', Calc_Quimico_Litro: 'Calculadora de precio: Químico concentrado ($/litro)', Calc_Dilucion: 'Calculadora de precio: Dilución 1 en …', Calc_Mezcla_L_m2: 'Calculadora de precio: Litros de mezcla por m²', Calc_Fijos_Mes: 'Calculadora de precio: Gastos fijos del mes ($)', Calc_m2_Mes: 'Calculadora de precio: m² que esperás hacer por mes', Calc_Multiplicador: 'Calculadora de precio: Multiplicador de precio',
@@ -1280,7 +1283,7 @@ function estimarObra(P, o) {
   return {t, pMin, impLav, trasF, iva, totalIva, pm, pMerc, gan, personas, hVueloDia, m2, fac, suc, hBase, hOper, hFijas, hTot, dias, hPagas, cMaq, cPer, cQui, viajes, km, peaje, porViaje, cTras, cLav, g, pLav, total, pm2: m2 ? pLav / m2 : 0, costoM2: m2 ? cLav / m2 : 0};
 }
 const nfx = (x, d = 0) => Number(x || 0).toLocaleString('es-AR', {maximumFractionDigits: d});
-function estimHTML(P, E, {showTras = true} = {}) {
+function estimHTML(P, E, {showTras = true, onlyCost = false} = {}) {
   const $p = x => moneyR(x, 'ARS');
   const row = (a, how, b, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${a}${how ? `<div class="calc-how">${how}</div>` : ''}</td><td class="num">${b}</td></tr>`;
   const sec = t => `<tr><td colspan="2" class="calc-sec">${t}</td></tr>`;
@@ -1297,6 +1300,7 @@ function estimHTML(P, E, {showTras = true} = {}) {
     ${row('Personal', `${nfx(E.personas)} persona${E.personas === 1 ? '' : 's'} × ${$p(P.horaPers)}/h (${$p(P.Calc_Hora_Persona)} + ${nfx(P.Calc_Cargas_Pct)}% de cargas sociales) × ${nfx(E.hPagas, 1)} h pagas${E.hPagas > E.hTot ? ` (se paga el día: ${E.dias} × ${nfx(P.Calc_Horas_Pagas)} h, aunque se trabajen ${nfx(E.hTot, 1)})` : ''}`, $p(E.cPer))}
     ${row('Químico', `${nfx(E.m2)} m² ${extra} × ${$p(P.quiM2)} por m²`, $p(E.cQui))}
     ${row('= Costo del lavado', `${$p(E.cMaq)} + ${$p(E.cPer)} + ${$p(E.cQui)} → ${$p(E.costoM2)} por m²`, $p(E.cLav), 1)}
+    ${onlyCost ? sec('Precio mínimo') + row('Precio mínimo', `costo ${$p(E.cLav)} ÷ ${nfx(1 - E.t, 2)} (para cubrir ${nfx(P.Calc_Imp_Pct)}% de impuestos sobre lo facturado)`, $p(E.pMin), 1) + row('= Precio mínimo por m²', `${$p(E.pMin)} ÷ ${nfx(E.m2)} m²`, $p(E.pMin / (E.m2 || 1)), 1) : ''}${onlyCost ? '' : `
     ${sec('Precio (sin IVA)')}
     ${row('Precio mínimo del lavado', `costo ${$p(E.cLav)} ÷ ${nfx(1 - E.t, 2)} (para cubrir ${nfx(P.Calc_Imp_Pct)}% de impuestos sobre lo facturado) — por debajo de esto perdés plata`, $p(E.pMin))}
     ${E.pMerc > 0 ? row('Lavado (precio de mercado)', `${nfx(E.m2)} m² × ${$p(E.pm)} por m²${E.suc !== 1 ? ` × ${nfx(E.suc, 2)} (suciedad)` : ''} — cargado en Ajustes para esta superficie`, $p(E.pLav))
@@ -1308,8 +1312,34 @@ function estimHTML(P, E, {showTras = true} = {}) {
     ${showTras ? row('Traslado', E.cTras ? `${E.viajes} viajes (1 visita + ${E.dias} día${E.dias > 1 ? 's' : ''}) × ${$p(E.porViaje)}${E.km ? ` (${nfx(E.km)} km × 2 × ${$p(P.Costo_Km)}${E.peaje ? ' + peajes ' + $p(E.peaje) : ''}${E.km * 2 * P.Costo_Km + E.peaje < P.Traslado ? ' → se usa el mínimo por viaje' : ''})` : ' (mínimo por viaje)'} = ${$p(E.cTras)}, ÷ ${nfx(1 - E.t, 2)} por impuestos` : 'poné los km', $p(E.trasF)) : ''}
     ${showTras ? row('= Total sin IVA', `${$p(E.pLav)} + ${$p(E.trasF)}`, $p(E.total), 1) : ''}
     ${showTras ? row(`+ IVA (${nfx(P.IVA_Pct)}%)`, 'no es tuyo: se cobra al cliente y se paga a ARCA', $p(E.iva)) : ''}
-    ${showTras ? `<tr style="font-weight:800;font-size:16px;color:var(--azul)"><td>Total que paga el cliente (con IVA)</td><td class="num">${$p(E.totalIva)}</td></tr>` : ''}
+    ${showTras ? `<tr style="font-weight:800;font-size:16px;color:var(--azul)"><td>Total que paga el cliente (con IVA)</td><td class="num">${$p(E.totalIva)}</td></tr>` : ''}`}
   </tbody></table>`;
+}
+function listaUpdate() {
+  const box = $('#listaRes'); if (!box) return;
+  const P = costParams('form'); const $p = x => moneyR(x, 'ARS');
+  if (!P.Tipo_Cambio) { box.innerHTML = '<span class="t-gasto">Cargá el tipo de cambio para calcular.</span>'; return; }
+  const ref = Math.max(1, numv(($('#c_Lista_Ref_m2') || {}).value) || 200);
+  const rowsEl = $$('.sup-row').filter(r => $('.sup-n', r).value.trim());
+  if (!rowsEl.length) { box.innerHTML = '<p class="small muted">Cargá superficies arriba.</p>'; return; }
+  S.listaCalc = [];
+  box.innerHTML = `<div class="tbl-wrap" style="box-shadow:none;border:1px solid var(--line)"><table class="lista-t"><thead><tr>
+      <th>Superficie</th><th class="num">1 · Costo mínimo /m²<div class="calc-how">obra de ${nfx(ref)} m², con impuestos</div></th><th class="num">2 · Ganancia<div class="calc-how">% sobre el costo (la eligen ustedes)</div></th>
+      <th class="num">3 · Precio calculado /m²<div class="calc-how">1 × (1 + 2), redondeado</div></th><th class="num">Precio cargado hoy</th><th class="num">Mercado /m²<div class="calc-how">referencia de la competencia</div></th><th></th></tr></thead><tbody>
+    ${rowsEl.map((rEl, i) => {
+      const name = $('.sup-n', rEl).value.trim(), fac = numv($('.sup-f', rEl).value) || 1, g = numv($('.sup-g', rEl).value), refM = numv($('.sup-ref', rEl).value), nota = $('.sup-nota', rEl).value, cur = numv($('.sup-p', rEl).value) || 0;
+      const E = estimarObra(P, {m2: ref, factor: fac}); const min = E.pMin / ref; const calc = g == null ? null : Math.round(min * (1 + g / 100) / 100) * 100;
+      S.listaCalc[i] = calc;
+      const vsM = refM && calc ? Math.round((calc / refM - 1) * 100) : null;
+      return `<tr><td><b>${esc(name)}</b><div class="calc-how">factor de trabajo ×${nfx(fac, 2)}</div></td>
+        <td class="num">${$p(min)}<details class="calc-det"><summary>ver la cuenta</summary>${estimHTML(P, E, {showTras: false, onlyCost: true})}</details></td>
+        <td class="num"><input type="number" class="lp-g" data-i="${i}" value="${g ?? ''}" placeholder="%" style="width:80px;text-align:right">%</td>
+        <td class="num"><b>${calc == null ? '—' : $p(calc)}</b>${calc != null ? `<div class="calc-how">${$p(min)} × ${nfx(1 + g / 100, 2)}</div>` : '<div class="calc-how">poné la ganancia</div>'}</td>
+        <td class="num">${cur ? $p(cur) : '—'}${calc != null && cur && Math.abs(cur - calc) >= 100 ? '<div class="calc-how t-gasto">distinto al calculado</div>' : ''}</td>
+        <td class="num"><input type="number" class="lp-ref" data-i="${i}" value="${refM ?? ''}" placeholder="$/m²" style="width:90px;text-align:right"><input type="text" class="lp-nota" data-i="${i}" value="${esc(nota)}" placeholder="de dónde sale" style="width:140px;margin-top:4px;font-size:12px">${vsM != null ? `<div class="calc-how ${vsM > 0 ? 't-gasto' : 't-ingreso'}">tu precio queda ${Math.abs(vsM)}% ${vsM > 0 ? 'arriba' : 'abajo'}</div>` : ''}</td>
+        <td>${calc != null ? `<button type="button" class="btn sm" data-act="listaApply" data-i="${i}">Usar</button>` : ''}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="listaApplyAll">Usar todos los precios calculados</button><span class="small muted">Después tocá <b>Guardar ajustes</b>. Las cotizaciones ya hechas no cambian.</span></div>`;
 }
 function calcUpdate() {
   const box = $('#calcRes'); if (!box) return;
@@ -1317,6 +1347,7 @@ function calcUpdate() {
   if (!P.Tipo_Cambio) { box.innerHTML = '<span class="t-gasto">Cargá el tipo de cambio (arriba) para convertir los dólares a pesos.</span>'; return; }
   const $p = x => moneyR(x, 'ARS');
   const row = (a, how, b, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${a}${how ? `<div class="calc-how">${how}</div>` : ''}</td><td class="num">${b}</td></tr>`;
+  listaUpdate();
   box.innerHTML = `<table class="calc-t"><tbody>
     <tr><td colspan="2" class="calc-sec">Cuánto cuesta una hora</td></tr>
     ${row('Equipo (amortización)', `US$ ${nfx(P.Calc_Equipo_USD)} × $${nfx(P.Tipo_Cambio)} ÷ ${nfx(P.Calc_Vida_Equipo_h)} h de vida útil`, $p(P.eq) + '/h')}
@@ -1361,6 +1392,10 @@ VIEWS.ajustes = {
         <div class="calc-grid"><div><div class="section-t" style="margin-top:0">Costo por hora de trabajo</div><div class="fg">${CALC_FIELDS.filter(f => f[3] === 'h').map(([k, l, h]) => inp(k, l, 'number', h)).join('')}</div></div>
         <div><div class="section-t" style="margin-top:0">Rendimiento, químico y jornada</div><div class="fg">${CALC_FIELDS.filter(f => f[3] === 'm').map(([k, l, h]) => inp(k, l, 'number', h)).join('')}</div></div>
         <div class="calc-out"><div class="section-t" style="margin-top:0">Resultado</div><div id="calcRes"></div></div></div></div>
+      <div class="card" id="listaBox" style="grid-column:1/-1"><h3>📋 Lista de precios por m²</h3>
+        <p class="small muted" style="margin-top:0">Cómo se arma el precio de cada superficie, paso a paso: <b>1)</b> el costo mínimo por m² sale de tus costos (de la calculadora de arriba) para una obra de referencia; <b>2)</b> le suman la ganancia que ustedes decidan; <b>3)</b> da el precio. Cuando cambien los costos (sueldos, combustible, dólar, rendimiento), esto se recalcula solo: revisalo y tocá <b>Usar</b>.</p>
+        <div class="fg" style="max-width:420px">${inp('Lista_Ref_m2', 'Obra de referencia (m²)', 'number', 'Tamaño de obra con el que se calcula el costo. Conviene una obra chica (ej. 200 m²): es la más cara por m², así el precio cubre todos los casos.')}</div>
+        <div id="listaRes" style="margin-top:10px"></div></div>
       <div class="card"><h3>Texto de condiciones del PDF</h3><textarea id="c_Condiciones" rows="5">${esc(c.Condiciones)}</textarea><span class="hint small muted">{validez} se reemplaza por los días de validez.</span></div>
       <div class="card"><h3>Mail de cotizaciones</h3><div class="fg">
         <div class="f full"><label>Las respuestas llegan a (opcional)</label><input type="email" id="c_Responder_A" value="${esc(c.Responder_A)}" placeholder="ej: ventas@tuempresa.com"><span class="hint">El mail sale del Gmail de quien lo envía. Si ponés una casilla acá, cuando el cliente toque “Responder” le llega a esa.</span></div>
@@ -1375,10 +1410,10 @@ VIEWS.ajustes = {
       <p style="margin:0 0 8px">Todo se guarda en tu planilla de Google Sheets <a href="https://docs.google.com/spreadsheets/d/${esc(SHEET_ID)}/edit" target="_blank" rel="noopener">Gestion_Empresa</a>. Si algo se borra por error, lo recuperás desde <i>Archivo → Historial de versiones</i>.</p>
       <p style="margin:0">Para sumar a alguien hacen falta dos cosas: <b>1)</b> compartirle la <b>planilla</b> (y la carpeta Comprobantes) desde Google Drive: <b>Editor</b> si va a cargar, <b>Lector</b> si solo mira (ej. el contador); <b>2)</b> agregar su Gmail como <b>usuario de prueba</b> en Google Cloud (proyecto MC2 Gestion → Google Auth Platform → Público). Después le pasás el link <b>mc2dron.github.io</b> y entra con su cuenta de Google.</p></div>`;
   },
-  bind: () => { calcUpdate(); if (!window.__calcL) window.__calcL = 1, $('#view').addEventListener('input', e => { if (e.target.closest('#calcBox') || e.target.id === 'c_Tipo_Cambio' || e.target.classList.contains('sup-n')) calcUpdate(); }); },
+  bind: () => { calcUpdate(); if (!window.__calcL) window.__calcL = 1, $('#view').addEventListener('input', e => { if (e.target.closest('#calcBox') || ['c_Tipo_Cambio', 'c_Lista_Ref_m2', 'c_IVA_Pct'].includes(e.target.id) || e.target.closest('.sup-row')) calcUpdate(); }), $('#view').addEventListener('change', e => { const i = e.target.dataset.i; if (i == null) return; const rEl = $$('.sup-row').filter(r => $('.sup-n', r).value.trim())[+i]; if (!rEl) return; if (e.target.classList.contains('lp-g')) $('.sup-g', rEl).value = e.target.value; else if (e.target.classList.contains('lp-ref')) $('.sup-ref', rEl).value = e.target.value; else if (e.target.classList.contains('lp-nota')) $('.sup-nota', rEl).value = e.target.value; else return; listaUpdate(); }); },
   body: () => {}
 };
-function supRow(s) { return `<div class="fg sup-row" style="grid-template-columns:1.6fr .7fr 1fr .7fr auto;margin-bottom:6px;align-items:center"><input type="text" class="sup-n" value="${esc(s.Superficie)}" placeholder="Superficie"><input type="number" step="0.05" class="sup-f" value="${s.Factor ?? 1}" title="Factor de trabajo (vidrio = 1)" placeholder="Factor"><input type="number" step="1" class="sup-p" value="${s.Precio_m2 ?? ''}" title="Precio de mercado por m²" placeholder="Precio mercado /m²"><select class="sup-m">${['ARS','USD'].map(o => `<option${o === (s.Moneda || 'ARS') ? ' selected' : ''}>${o}</option>`).join('')}</select><button class="icon-btn" data-act="rmSup">✕</button></div>`; }
+function supRow(s) { return `<div class="fg sup-row" style="grid-template-columns:1.6fr .7fr 1fr .7fr auto;margin-bottom:6px;align-items:center"><input type="text" class="sup-n" value="${esc(s.Superficie)}" placeholder="Superficie"><input type="number" step="0.05" class="sup-f" value="${s.Factor ?? 1}" title="Factor de trabajo (vidrio = 1)" placeholder="Factor"><input type="number" step="1" class="sup-p" value="${s.Precio_m2 ?? ''}" title="Precio de mercado por m²" placeholder="Precio mercado /m²"><select class="sup-m">${['ARS','USD'].map(o => `<option${o === (s.Moneda || 'ARS') ? ' selected' : ''}>${o}</option>`).join('')}</select><input type="hidden" class="sup-g" value="${s.Ganancia_Pct ?? ''}"><input type="hidden" class="sup-ref" value="${s.Ref_Mercado_m2 ?? ''}"><input type="hidden" class="sup-nota" value="${esc(s.Ref_Nota || '')}"><button class="icon-btn" data-act="rmSup">✕</button></div>`; }
 
 /* ================= modales ================= */
 function openModal(html, wide) { const m = $('#modal'); m.className = 'modal' + (wide ? ' wide' : ''); m.innerHTML = html; $('#modalBg').classList.add('open'); const first = $('input:not([type=checkbox]),select,textarea', m); if (first) setTimeout(() => first.focus(), 30); }
@@ -1666,20 +1701,20 @@ function servForm(pre) {
 /* ---------- Ajustes ---------- */
 async function saveAjustes() {
   const c = cfg();
-  const keys = ['Empresa','CUIT','Condicion_IVA','Telefono','Email','Web','Direccion','Socios','Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Moneda_Precios','Suciedad_Media','Suciedad_Alta','Condiciones','Responder_A','Mail_Asunto','Mail_Mensaje','Calc_Equipo_USD','Calc_Vida_Equipo_h','Calc_Baterias_USD','Calc_Vida_Baterias_h','Calc_Mant_h','Calc_Gen_L_h','Calc_Precio_Comb','Calc_Personas','Calc_Hora_Persona','Calc_Rend_m2h','Calc_Perdida_Pct','Calc_Quimico_Litro','Calc_Dilucion','Calc_Mezcla_L_m2','Calc_Fijos_Mes','Calc_m2_Mes','Calc_Multiplicador','Calc_Horas_Fijas','Calc_Horas_Dia','Calc_Horas_Pagas','Calc_Cargas_Pct','Calc_Imp_Pct'];
+  const keys = ['Empresa','CUIT','Condicion_IVA','Telefono','Email','Web','Direccion','Socios','Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Moneda_Precios','Suciedad_Media','Suciedad_Alta','Condiciones','Responder_A','Mail_Asunto','Mail_Mensaje','Calc_Equipo_USD','Calc_Vida_Equipo_h','Calc_Baterias_USD','Calc_Vida_Baterias_h','Calc_Mant_h','Calc_Gen_L_h','Calc_Precio_Comb','Calc_Personas','Calc_Hora_Persona','Calc_Rend_m2h','Calc_Perdida_Pct','Calc_Quimico_Litro','Calc_Dilucion','Calc_Mezcla_L_m2','Calc_Fijos_Mes','Calc_m2_Mes','Calc_Multiplicador','Calc_Horas_Fijas','Calc_Horas_Dia','Calc_Horas_Pagas','Calc_Cargas_Pct','Calc_Imp_Pct','Lista_Ref_m2'];
   const vals = {}; keys.forEach(k => { const el = $('#c_' + k); vals[k] = el ? el.value.trim() : c[k]; });
-  ['Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Suciedad_Media','Suciedad_Alta','Calc_Equipo_USD','Calc_Vida_Equipo_h','Calc_Baterias_USD','Calc_Vida_Baterias_h','Calc_Mant_h','Calc_Gen_L_h','Calc_Precio_Comb','Calc_Personas','Calc_Hora_Persona','Calc_Rend_m2h','Calc_Perdida_Pct','Calc_Quimico_Litro','Calc_Dilucion','Calc_Mezcla_L_m2','Calc_Fijos_Mes','Calc_m2_Mes','Calc_Multiplicador','Calc_Horas_Fijas','Calc_Horas_Dia','Calc_Horas_Pagas','Calc_Cargas_Pct','Calc_Imp_Pct'].forEach(k => { vals[k] = numv(vals[k]); });
+  ['Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Suciedad_Media','Suciedad_Alta','Calc_Equipo_USD','Calc_Vida_Equipo_h','Calc_Baterias_USD','Calc_Vida_Baterias_h','Calc_Mant_h','Calc_Gen_L_h','Calc_Precio_Comb','Calc_Personas','Calc_Hora_Persona','Calc_Rend_m2h','Calc_Perdida_Pct','Calc_Quimico_Litro','Calc_Dilucion','Calc_Mezcla_L_m2','Calc_Fijos_Mes','Calc_m2_Mes','Calc_Multiplicador','Calc_Horas_Fijas','Calc_Horas_Dia','Calc_Horas_Pagas','Calc_Cargas_Pct','Calc_Imp_Pct','Lista_Ref_m2'].forEach(k => { vals[k] = numv(vals[k]); });
   const exist = S.ajustes.map(r => r.Clave);
   const order = [...exist, ...keys.filter(k => !exist.includes(k))];
   const rows = order.map(k => [toCell('Clave', k), k in vals ? (typeof vals[k] === 'number' ? vals[k] : toCell('Valor', vals[k] ?? '')) : toCell('Valor', (S.ajustes.find(r => r.Clave === k) || {}).Valor ?? ''), toCell('Descripcion', (S.ajustes.find(r => r.Clave === k) || {}).Descripcion || CFG_DESC[k] || '')]);
-  const sups = $$('.sup-row').map(r => ({n: $('.sup-n', r).value.trim(), p: numv($('.sup-p', r).value), m: $('.sup-m', r).value || 'ARS', f: numv($('.sup-f', r).value) ?? 1})).filter(s => s.n);
-  const supRows = sups.map(s => [toCell('Superficie', s.n), s.p ?? 0, s.m, s.f]);
+  const sups = $$('.sup-row').map(r => ({n: $('.sup-n', r).value.trim(), p: numv($('.sup-p', r).value), m: $('.sup-m', r).value || 'ARS', f: numv($('.sup-f', r).value) ?? 1, g: numv($('.sup-g', r).value), ref: numv($('.sup-ref', r).value), nota: $('.sup-nota', r).value.trim()})).filter(s => s.n);
+  const supRows = sups.map(s => [toCell('Superficie', s.n), s.p ?? 0, s.m, s.f, s.g ?? '', s.ref ?? '', toCell('Ref_Nota', s.nota)]);
   const catG = $('#c_catG').value.split('\n').map(s => s.trim()).filter(Boolean), catI = $('#c_catI').value.split('\n').map(s => s.trim()).filter(Boolean);
   const catRows = [...catG.map(c => [toCell('Categoria', c), 'Gasto']), ...catI.map(c => [toCell('Categoria', c), 'Ingreso'])];
   const padRows = (rows, n, w) => { const out = rows.slice(); while (out.length < n) out.push(Array(w).fill('')); return out; };
   await withWrite('cfg', async () => {
     await writeRange('Ajustes', 2, rows);
-    const sR = padRows(supRows, S.sups.length, 4); if (sR.length) await writeRange('Superficies', 2, sR);
+    const sR = padRows(supRows, S.sups.length, 7); if (sR.length) await writeRange('Superficies', 2, sR);
     const cR = padRows(catRows, S.cats.length, 2); if (cR.length) await writeRange('Categorias', 2, cR);
   });
   toast('Ajustes guardados en la planilla'); S.built = null; await refresh('ajustes', 'sups', 'cats');
@@ -1855,8 +1890,10 @@ document.addEventListener('click', async e => {
     case 'servMenu': { const s2 = S.servicios.find(x => x.ID === id); if (!s2) break; actionSheet(esc(s2.Trabajo), fdate(s2.Fecha), [{act: 'delServ', id, label: '🗑 Borrar del historial', cls: 'danger'}]); break; }
     case 'delServ': del('servicios', [id], 'Se borra este registro del historial (el gasto, si lo cargaste, queda).'); break;
     case 'saveCfg': el.disabled = true; try { await saveAjustes(); } catch (err) {} el.disabled = false; break;
+    case 'listaApply': case 'listaApplyAll': { const rowsEl = $$('.sup-row').filter(r => $('.sup-n', r).value.trim()); const idx = a === 'listaApply' ? [+el.dataset.i] : rowsEl.map((_, i) => i); let n = 0;
+      idx.forEach(i => { const v = (S.listaCalc || [])[i]; if (v != null && rowsEl[i]) { $('.sup-p', rowsEl[i]).value = v; $('.sup-m', rowsEl[i]).value = 'ARS'; n++; } }); listaUpdate(); toast(n ? n + ' precio(s) actualizados. Tocá Guardar ajustes.' : 'Poné la ganancia de cada superficie.'); break; }
     case 'addSup': $('#supList').insertAdjacentHTML('beforeend', supRow({Superficie: '', Factor: 1, Precio_m2: 0, Moneda: 'ARS'})); break;
-    case 'rmSup': el.closest('.sup-row').remove(); break;
+    case 'rmSup': el.closest('.sup-row').remove(); calcUpdate(); break;
   }
 });
 document.addEventListener('change', async e => {
