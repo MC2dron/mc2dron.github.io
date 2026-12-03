@@ -374,7 +374,7 @@ const DEF_CFG = {
 };
 const CFG_DESC = {
   Empresa: 'Aparece en las cotizaciones', Tipo_Cambio: 'Pesos por 1 US$; se propone al cargar movimientos en dólares', IVA_Pct: 'IVA por defecto en cotizaciones (%)',
-  Validez_Dias: 'Validez por defecto de las cotizaciones', Traslado: 'Costo de traslado/movilización por obra', Socios: 'Separados por coma',
+  Validez_Dias: 'Validez por defecto de las cotizaciones', Traslado: 'Costo de un viaje a la obra (se multiplica por días de trabajo + 1 visita)', Socios: 'Separados por coma',
   Moneda_Precios: 'Moneda del traslado', Suciedad_Media: 'Multiplicador de precio por suciedad media', Suciedad_Alta: 'Multiplicador de precio por suciedad alta',
   Condiciones: 'Texto de condiciones del PDF; {validez} se reemplaza por los días', Responder_A: 'Casilla donde llegan las respuestas de los clientes',
   Mail_Asunto: 'Asunto del mail de cotizaciones', Mail_Mensaje: 'Mensaje del mail de cotizaciones'
@@ -1266,7 +1266,7 @@ VIEWS.ajustes = {
       <div class="card"><h3>Moneda, impuestos y precios</h3><div class="fg">
         ${inp('Tipo_Cambio', 'Tipo de cambio (1 US$ = $)', 'number', 'Se propone al cargar algo en dólares; cada movimiento guarda el suyo.')}
         ${inp('IVA_Pct', 'IVA en cotizaciones (%)', 'number')}${inp('Validez_Dias', 'Validez de cotizaciones (días)', 'number')}
-        ${inp('Traslado', 'Traslado por obra', 'number')}
+        ${inp('Traslado', 'Costo por viaje a una obra', 'number', 'Lo que te sale ir con la chata: nafta, peajes y tu tiempo. En cada cotización se multiplica por los viajes (días de trabajo + 1 visita para presupuestar) y va en un solo renglón de traslado.')}
         <div class="f"><label>Moneda del traslado</label><select id="c_Moneda_Precios">${['ARS','USD'].map(o => `<option${o === c.Moneda_Precios ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
         ${inp('Suciedad_Media', 'Multiplicador suciedad media', 'number')}${inp('Suciedad_Alta', 'Multiplicador suciedad alta', 'number')}
       </div>
@@ -1403,7 +1403,8 @@ function cotForm(c0, items0) {
     ${!sups.some(s => +s.Precio_m2) ? '<div class="small muted" style="margin-top:6px">Los precios por m² están en 0: cargalos en Ajustes.</div>' : ''}
     <div class="section-t">Ítems</div>
     <div class="tbl-wrap items" style="box-shadow:none;border:1px solid var(--line)"><table><thead><tr><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>Precio unit.</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="cotItems"></tbody></table></div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addItem">+ Ítem</button><button type="button" class="btn sm" id="addTras">+ Traslado</button></div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addItem">+ Ítem</button><span style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 10px"><span class="small">Días de trabajo</span><input type="number" id="trasDias" value="1" min="1" step="1" style="width:56px;padding:5px 6px"><button type="button" class="btn sm" id="addTras">+ Traslado</button></span></div>
+    <div class="small muted" id="trasInfo" style="margin-top:4px"></div>
     <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;align-items:flex-start">
       <div class="fg" style="flex:1;min-width:240px">
         ${fld('Descuento (%)', `<input type="number" step="0.5" name="Descuento_Pct" id="cotDesc" value="${c.Descuento_Pct ?? 0}">`)}
@@ -1434,7 +1435,13 @@ function cotForm(c0, items0) {
     items.push({Descripcion: `Lavado con dron — ${s.Superficie}${su !== 'Baja' ? ' (suciedad ' + su.toLowerCase() + ')' : ''}`, Superficie: s.Superficie, Suciedad: su, Cantidad: m2, Unidad: 'm²', Precio_Unitario: priceIn(Math.round((+s.Precio_m2 || 0) * mult * 100) / 100, s.Moneda)});
     $('#calcM2').value = ''; draw(); };
   $('#addItem').onclick = () => { items.push({Descripcion: '', Cantidad: 1, Unidad: 'u', Precio_Unitario: 0}); draw(); const ins = $$('#cotItems input[data-k=Descripcion]'); ins[ins.length - 1]?.focus(); };
-  $('#addTras').onclick = () => { items.push({Descripcion: 'Traslado y movilización de equipos', Cantidad: 1, Unidad: 'u', Precio_Unitario: priceIn(cfgNum('Traslado') || 0, cfg().Moneda_Precios)}); draw(); };
+  $('#addTras').onclick = () => {
+    const dias = Math.max(1, Math.round(numv($('#trasDias').value) || 1)), viajes = dias + 1;
+    const porViaje = priceIn(cfgNum('Traslado') || 0, cfg().Moneda_Precios);
+    const it = {Descripcion: 'Traslado y movilización de equipos', Cantidad: 1, Unidad: 'u', Precio_Unitario: Math.round(porViaje * viajes * 100) / 100};
+    const i = items.findIndex(x => x.Descripcion === it.Descripcion); if (i >= 0) items[i] = it; else items.push(it); draw();
+    $('#trasInfo').textContent = porViaje ? `Traslado calculado: ${viajes} viajes (1 visita + ${dias} día${dias > 1 ? 's' : ''} de trabajo) × ${money(porViaje, $('#cotF').Moneda.value)} = ${money(it.Precio_Unitario, $('#cotF').Moneda.value)}. En el PDF el cliente ve un solo renglón.` : 'Cargá el costo por viaje en Ajustes para que se calcule solo; mientras tanto completá el precio a mano.';
+  };
   $('#cotMon').onchange = e => { c.Moneda = e.target.value; drawTot(); };
   $('#cotDesc').oninput = e => { c.Descuento_Pct = numv(e.target.value) || 0; drawTot(); };
   $('#cotIva').oninput = e => { c.IVA_Pct = numv(e.target.value) || 0; drawTot(); };
