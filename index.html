@@ -204,6 +204,8 @@ body.nologin .bnav,body.nologin #fab,body.nologin nav.tabs,body.nologin .top-btn
 .mini-list .r:first-child{border-top:0}.mini-list .r:hover{background:var(--bg)}
 .mini-list .r .grow{flex:1;min-width:0}
 .stock-n{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.tras-box{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.tras-box label{display:flex;flex-direction:column;gap:3px}.tras-box input{width:130px;padding:6px 8px}
 .used-row{display:grid;grid-template-columns:1fr 110px 34px;gap:8px;margin-bottom:6px}
 .inst{display:flex;gap:10px;align-items:center}
 /* ---- tablero ---- */
@@ -366,7 +368,7 @@ const S = {
 
 const DEF_CFG = {
   Empresa: 'MC2', CUIT: '', Condicion_IVA: 'Responsable Inscripto', Telefono: '', Email: '', Web: '', Direccion: '',
-  Socios: 'Mondi, Cassab', Tipo_Cambio: '', IVA_Pct: 21, Validez_Dias: 15, Traslado: 0, Moneda_Precios: 'ARS',
+  Socios: 'Mondi, Cassab', Tipo_Cambio: '', IVA_Pct: 21, Validez_Dias: 15, Traslado: 0, Costo_Km: 0, Moneda_Precios: 'ARS',
   Suciedad_Media: 1.25, Suciedad_Alta: 1.5, Carpeta_Comprobantes: '1dwDM-lAe2jWw1PGoWjrSd9ADfotfUEu4',
   Responder_A: '', Mail_Asunto: 'Presupuesto {numero} – {empresa}',
   Mail_Mensaje: 'Hola {contacto},\n\nTe adjunto el presupuesto {numero} para {obra}. El total es {total} y es válido por {validez} días.\n\nCualquier consulta quedo a disposición.\n\nSaludos,\n{empresa}\n{telefono}',
@@ -374,7 +376,7 @@ const DEF_CFG = {
 };
 const CFG_DESC = {
   Empresa: 'Aparece en las cotizaciones', Tipo_Cambio: 'Pesos por 1 US$; se propone al cargar movimientos en dólares', IVA_Pct: 'IVA por defecto en cotizaciones (%)',
-  Validez_Dias: 'Validez por defecto de las cotizaciones', Traslado: 'Costo de un viaje a la obra (se multiplica por días de trabajo + 1 visita)', Socios: 'Separados por coma',
+  Validez_Dias: 'Validez por defecto de las cotizaciones', Traslado: 'Mínimo por viaje (obras cercanas)', Costo_Km: 'Costo por km de la chata (nafta + desgaste)', Socios: 'Separados por coma',
   Moneda_Precios: 'Moneda del traslado', Suciedad_Media: 'Multiplicador de precio por suciedad media', Suciedad_Alta: 'Multiplicador de precio por suciedad alta',
   Condiciones: 'Texto de condiciones del PDF; {validez} se reemplaza por los días', Responder_A: 'Casilla donde llegan las respuestas de los clientes',
   Mail_Asunto: 'Asunto del mail de cotizaciones', Mail_Mensaje: 'Mensaje del mail de cotizaciones'
@@ -1266,7 +1268,8 @@ VIEWS.ajustes = {
       <div class="card"><h3>Moneda, impuestos y precios</h3><div class="fg">
         ${inp('Tipo_Cambio', 'Tipo de cambio (1 US$ = $)', 'number', 'Se propone al cargar algo en dólares; cada movimiento guarda el suyo.')}
         ${inp('IVA_Pct', 'IVA en cotizaciones (%)', 'number')}${inp('Validez_Dias', 'Validez de cotizaciones (días)', 'number')}
-        ${inp('Traslado', 'Costo por viaje a una obra', 'number', 'Lo que te sale ir con la chata: nafta, peajes y tu tiempo. En cada cotización se multiplica por los viajes (días de trabajo + 1 visita para presupuestar) y va en un solo renglón de traslado.')}
+        ${inp('Costo_Km', 'Costo por km de la chata', 'number', 'Nafta + desgaste + cubiertas por cada km. Ej: si gasta 11 L cada 100 km, la nafta sola es 0,11 × precio del litro; sumale el desgaste.')}
+        ${inp('Traslado', 'Mínimo por viaje', 'number', 'Lo mínimo que cobrás por ir, aunque la obra esté a la vuelta (cargar equipos, tu tiempo).')}
         <div class="f"><label>Moneda del traslado</label><select id="c_Moneda_Precios">${['ARS','USD'].map(o => `<option${o === c.Moneda_Precios ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
         ${inp('Suciedad_Media', 'Multiplicador suciedad media', 'number')}${inp('Suciedad_Alta', 'Multiplicador suciedad alta', 'number')}
       </div>
@@ -1403,7 +1406,12 @@ function cotForm(c0, items0) {
     ${!sups.some(s => +s.Precio_m2) ? '<div class="small muted" style="margin-top:6px">Los precios por m² están en 0: cargalos en Ajustes.</div>' : ''}
     <div class="section-t">Ítems</div>
     <div class="tbl-wrap items" style="box-shadow:none;border:1px solid var(--line)"><table><thead><tr><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>Precio unit.</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="cotItems"></tbody></table></div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addItem">+ Ítem</button><span style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 10px"><span class="small">Días de trabajo</span><input type="number" id="trasDias" value="1" min="1" step="1" style="width:56px;padding:5px 6px"><button type="button" class="btn sm" id="addTras">+ Traslado</button></span></div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addItem">+ Ítem</button></div>
+    <div class="tras-box"><b class="small">🚚 Traslado</b>
+      <label class="small">Km hasta la obra (ida) <input type="number" id="trasKm" min="0" step="1" placeholder="ver Google Maps"></label>
+      <label class="small">Peajes ida y vuelta ($) <input type="number" id="trasPeaje" min="0" step="1" placeholder="0"></label>
+      <label class="small">Días de trabajo <input type="number" id="trasDias" value="1" min="1" step="1"></label>
+      <button type="button" class="btn sm pri" id="addTras">Calcular y agregar</button></div>
     <div class="small muted" id="trasInfo" style="margin-top:4px"></div>
     <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;align-items:flex-start">
       <div class="fg" style="flex:1;min-width:240px">
@@ -1436,11 +1444,16 @@ function cotForm(c0, items0) {
     $('#calcM2').value = ''; draw(); };
   $('#addItem').onclick = () => { items.push({Descripcion: '', Cantidad: 1, Unidad: 'u', Precio_Unitario: 0}); draw(); const ins = $$('#cotItems input[data-k=Descripcion]'); ins[ins.length - 1]?.focus(); };
   $('#addTras').onclick = () => {
+    const mon = $('#cotF').Moneda.value, pm = cfg().Moneda_Precios;
+    const km = numv($('#trasKm').value) || 0, peaje = numv($('#trasPeaje').value) || 0;
     const dias = Math.max(1, Math.round(numv($('#trasDias').value) || 1)), viajes = dias + 1;
-    const porViaje = priceIn(cfgNum('Traslado') || 0, cfg().Moneda_Precios);
-    const it = {Descripcion: 'Traslado y movilización de equipos', Cantidad: 1, Unidad: 'u', Precio_Unitario: Math.round(porViaje * viajes * 100) / 100};
+    const ckm = priceIn(cfgNum('Costo_Km') || 0, pm), minimo = priceIn(cfgNum('Traslado') || 0, pm), peajeC = priceIn(peaje, 'ARS');
+    if (!ckm && !minimo) { toast('Primero cargá en Ajustes el costo por km y el mínimo por viaje.'); return; }
+    if (!km && !minimo) { toast('Poné los km hasta la obra.'); return; }
+    const calc = km * 2 * ckm + peajeC, porViaje = Math.max(calc, minimo), total = Math.round(porViaje * viajes);
+    const it = {Descripcion: 'Traslado y movilización de equipos', Cantidad: 1, Unidad: 'u', Precio_Unitario: total};
     const i = items.findIndex(x => x.Descripcion === it.Descripcion); if (i >= 0) items[i] = it; else items.push(it); draw();
-    $('#trasInfo').textContent = porViaje ? `Traslado calculado: ${viajes} viajes (1 visita + ${dias} día${dias > 1 ? 's' : ''} de trabajo) × ${money(porViaje, $('#cotF').Moneda.value)} = ${money(it.Precio_Unitario, $('#cotF').Moneda.value)}. En el PDF el cliente ve un solo renglón.` : 'Cargá el costo por viaje en Ajustes para que se calcule solo; mientras tanto completá el precio a mano.';
+    $('#trasInfo').innerHTML = `Por viaje: ${km} km × 2 × ${money(ckm, mon)}${peajeC ? ' + peajes ' + money(peajeC, mon) : ''} = ${money(calc, mon)}${calc < minimo ? ` → se usa el mínimo <b>${money(minimo, mon)}</b>` : ''}. Total: ${viajes} viajes (1 visita + ${dias} día${dias > 1 ? 's' : ''}) = <b>${money(total, mon)}</b>. El cliente ve un solo renglón; si querés, editá el precio a mano.`;
   };
   $('#cotMon').onchange = e => { c.Moneda = e.target.value; drawTot(); };
   $('#cotDesc').oninput = e => { c.Descuento_Pct = numv(e.target.value) || 0; drawTot(); };
@@ -1569,9 +1582,9 @@ function servForm(pre) {
 /* ---------- Ajustes ---------- */
 async function saveAjustes() {
   const c = cfg();
-  const keys = ['Empresa','CUIT','Condicion_IVA','Telefono','Email','Web','Direccion','Socios','Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Moneda_Precios','Suciedad_Media','Suciedad_Alta','Condiciones','Responder_A','Mail_Asunto','Mail_Mensaje'];
+  const keys = ['Empresa','CUIT','Condicion_IVA','Telefono','Email','Web','Direccion','Socios','Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Moneda_Precios','Suciedad_Media','Suciedad_Alta','Condiciones','Responder_A','Mail_Asunto','Mail_Mensaje'];
   const vals = {}; keys.forEach(k => { const el = $('#c_' + k); vals[k] = el ? el.value.trim() : c[k]; });
-  ['Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Suciedad_Media','Suciedad_Alta'].forEach(k => { vals[k] = numv(vals[k]); });
+  ['Tipo_Cambio','IVA_Pct','Validez_Dias','Traslado','Costo_Km','Suciedad_Media','Suciedad_Alta'].forEach(k => { vals[k] = numv(vals[k]); });
   const exist = S.ajustes.map(r => r.Clave);
   const order = [...exist, ...keys.filter(k => !exist.includes(k))];
   const rows = order.map(k => [toCell('Clave', k), k in vals ? (typeof vals[k] === 'number' ? vals[k] : toCell('Valor', vals[k] ?? '')) : toCell('Valor', (S.ajustes.find(r => r.Clave === k) || {}).Valor ?? ''), toCell('Descripcion', (S.ajustes.find(r => r.Clave === k) || {}).Descripcion || CFG_DESC[k] || '')]);
